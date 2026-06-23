@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(VirtualInteriorApp());
+
+class VirtualInteriorApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Virtual Interior',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: InteriorScreen(),
+    );
+  }
+}
+
+class InteriorScreen extends StatefulWidget {
+  @override
+  _InteriorScreenState createState() => _InteriorScreenState();
+}
+
+class _InteriorScreenState extends State<InteriorScreen> {
+  List<InteriorObject> objects = [];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Virtual Interior'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.add),
+            onPressed: () {
+              _showAddFurnitureDialog();
+            },
+          ),
+        ],
+      ),
+      body: GestureDetector(
+        onTap: () {
+        },
+        child: Stack(
+          children: [
+            Container(color: Colors.grey[200]),
+            ...objects.map((obj) => Positioned(
+                  left: obj.position.dx,
+                  top: obj.position.dy,
+                  child: GestureDetector(
+                    onPanUpdate: (details) {
+                      setState(() {
+                        obj.position += details.delta;
+                      });
+                    },
+                    onScaleUpdate: (details) {
+                      setState(() {
+                        obj.scale *= details.scale;
+                      });
+                    },
+                    child: Transform.scale(
+                      scale: obj.scale,
+                      child: GestureDetector(
+                        onLongPress: () {
+                          setState(() {
+                            objects.remove(obj);
+                          });
+                        },
+                        child: Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: Colors.black),
+                            image: DecorationImage(
+                              image: AssetImage(obj.assetPath),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddFurnitureDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Add Furniture'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.chair),
+              title: Text('Chair'),
+              onTap: () {
+                _addObject('assets/chair.png');
+                Navigator.of(context).pop();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.weekend),
+              title: Text('Sofa'),
+              onTap: () {
+                _addObject('assets/sofa.png');
+                Navigator.of(context).pop();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.table_chart),
+              title: Text('Table'),
+              onTap: () {
+                _addObject('assets/table.png');
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _addObject(String assetPath) {
+    setState(() {
+      objects.add(InteriorObject(
+        assetPath: assetPath,
+        position: Offset(50, 50),
+        scale: 1.0,
+      ));
+    });
+  }
+}
+
+class InteriorObject {
+  String assetPath;
+  Offset position;
+  double scale;
+
+  InteriorObject({required this.assetPath, required this.position, required this.scale});
+}
